@@ -1,5 +1,7 @@
+token/
+BeepPiano
+*.flatpak
 bin/
 obj/
 publish/
-.flatpak-builder/
 build-dir/

@@ -3,6 +3,6 @@ Version=1.0
 Type=Application
 Name=Beep Piano
 Exec=BeepPiano
-Icon=org.piano.BeepPiano
+Icon=io.github.mharkusharvey17.BeepPiano
 Terminal=false
 Categories=AudioVideo;Education;
