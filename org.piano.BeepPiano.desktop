@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Beep Piano
+Exec=BeepPiano
+Icon=org.piano.BeepPiano
+Terminal=false
+Categories=AudioVideo;Education;

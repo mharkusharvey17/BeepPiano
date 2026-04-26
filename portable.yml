@@ -1,0 +1,39 @@
+app-id: org.piano.BeepPiano
+runtime: org.freedesktop.Platform
+runtime-version: '23.08'
+sdk: org.freedesktop.Sdk
+command: /app/bin/BeepPiano
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=all
+  - --socket=pulseaudio
+  - --filesystem=host
+modules:
+  - name: piano-binary
+    buildsystem: simple
+    build-commands:
+      # 1. Install Binary
+      - mkdir -p /app/bin
+      - cp -r publish/* /app/bin/
+      - chmod +x /app/bin/BeepPiano
+      
+      # 2. Install Desktop Entry
+      - mkdir -p /app/share/applications
+      - install -Dm644 org.piano.BeepPiano.desktop /app/share/applications/org.piano.BeepPiano.desktop
+      
+      # 3. Brute Force Icon Installation (PNGs in size folders)
+      - mkdir -p /app/share/icons/hicolor/48x48/apps
+      - install -Dm644 org.piano.BeepPiano.png /app/share/icons/hicolor/48x48/apps/org.piano.BeepPiano.png
+      - mkdir -p /app/share/icons/hicolor/64x64/apps
+      - install -Dm644 org.piano.BeepPiano.png /app/share/icons/hicolor/64x64/apps/org.piano.BeepPiano.png
+      - mkdir -p /app/share/icons/hicolor/128x128/apps
+      - install -Dm644 org.piano.BeepPiano.png /app/share/icons/hicolor/128x128/apps/org.piano.BeepPiano.png
+      
+      # 4. Install Metadata
+      - mkdir -p /app/share/metainfo
+      - install -Dm644 org.piano.BeepPiano.metainfo.xml /app/share/metainfo/org.piano.BeepPiano.metainfo.xml
+    sources:
+      - type: dir
+        path: .
