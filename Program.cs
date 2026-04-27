@@ -1,4 +1,5 @@
 ﻿using System;
+<<<<<<< HEAD
 using System.Diagnostics;
 using System.Collections.Generic;
 using Gtk;
@@ -138,5 +139,114 @@ void RunDigitalBeep(double frequency, int lengthMs) {
     } catch {
         // Fallback to system bell if ffplay is missing
         Gdk.Display.Default.Beep();
+=======
+using Gtk;
+using System.Collections.Generic;
+using System.Diagnostics;
+
+namespace BeepPiano;
+
+class Program
+{
+    private static int _currentOctave = 4;
+    private static readonly Dictionary<string, double> _noteMap = new()
+    {
+        { "C", 261.63 }, { "C#", 277.18 }, { "Db", 277.18 }, { "D", 293.66 }, 
+        { "Eb", 311.13 }, { "E", 329.63 }, { "F", 349.23 }, { "F#", 369.99 }, 
+        { "Gb", 369.99 }, { "G", 392.00 }, { "G#", 415.30 }, { "Ab", 415.30 }, 
+        { "A", 440.00 }, { "Bb", 466.16 }, { "B", 493.88 }
+    };
+
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        Application.Init();
+        var win = new Window("BeepPiano - GNOME 50");
+        win.SetDefaultSize(700, 450);
+        win.DeleteEvent += (s, e) => Application.Quit();
+
+        var mainVBox = new VBox(false, 10);
+
+        // --- 1. SETTINGS BUTTON ---
+        var header = new HBox(false, 0);
+        var settingsBtn = new Button("⚙️ Settings");
+        settingsBtn.Clicked += (s, e) => OpenSettings();
+        header.PackEnd(settingsBtn, false, false, 10);
+        mainVBox.PackStart(header, false, false, 5);
+
+        // --- 2. UPPER LAYER (Special Scale Notes) ---
+        // B Major & C Major sharps/flats requested: Db, Eb, Ab, Bb, C#, F#, G#
+        var upperLabel = new Label("Scale Highlights (B Major / C Major)");
+        mainVBox.PackStart(upperLabel, false, false, 0);
+
+        var upperHBox = new HBox(true, 5);
+        string[] specials = { "Db", "Eb", "Ab", "Bb", "C#", "F#", "G#" };
+        foreach (var note in specials)
+        {
+            var btn = new Button(note);
+            string n = note;
+            btn.Clicked += (s, e) => PlayNote(n);
+            upperHBox.Add(btn);
+        }
+        mainVBox.PackStart(upperHBox, false, false, 5);
+
+        // --- 3. LOWER LAYER (Normal White Keys) ---
+        var lowerHBox = new HBox(true, 2);
+        string[] whites = { "C", "D", "E", "F", "G", "A", "B" };
+        foreach (var note in whites)
+        {
+            var btn = new Button(note);
+            btn.HeightRequest = 120;
+            string n = note;
+            btn.Clicked += (s, e) => PlayNote(n);
+            lowerHBox.Add(btn);
+        }
+        mainVBox.PackStart(lowerHBox, true, true, 5);
+
+        win.Add(mainVBox);
+        win.ShowAll();
+        Application.Run();
+    }
+
+    private static void OpenSettings()
+    {
+        var settingsWin = new Window("Piano Settings");
+        settingsWin.SetDefaultSize(300, 200);
+        var sVBox = new VBox(false, 10);
+
+        sVBox.PackStart(new Label("Select Octave (1-7):"), false, false, 5);
+        var octHBox = new HBox(true, 2);
+        for (int i = 1; i <= 7; i++)
+        {
+            var btn = new Button(i.ToString());
+            int val = i;
+            btn.Clicked += (s, e) => {
+                _currentOctave = val;
+                settingsWin.Destroy();
+            };
+            octHBox.Add(btn);
+        }
+        sVBox.PackStart(octHBox, false, false, 5);
+
+        settingsWin.Add(sVBox);
+        settingsWin.ShowAll();
+    }
+
+    private static void PlayNote(string note)
+    {
+        if (_noteMap.TryGetValue(note, out double baseFreq))
+        {
+            double frequency = baseFreq * Math.Pow(2, _currentOctave - 4);
+            
+            // Uses 'play' for a 0.2s burst that cuts off cleanly
+            ProcessStartInfo psi = new ProcessStartInfo {
+                FileName = "play",
+                Arguments = $"-q -n synth 0.2 sine {frequency}",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            Process.Start(psi);
+        }
+>>>>>>> 862b5fd (Restoring repo connection and updating code)
     }
 }

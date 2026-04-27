@@ -1,0 +1,96 @@
+#!/bin/bash
+
+# Define Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+MAGENTA='\033[0;35m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+NC='\033[0m' 
+
+echo -e "${NC}Executing ${YELLOW}system update${NC}..."
+
+# --- Sudo Validation Check ---
+# This prompts for the password ONCE at the start if needed.
+# If you don't have a password (NOPASSWD), it passes silently.
+if sudo -v; then
+    echo -e "${GREEN}Sudo permissions validated.${NC}"
+else
+    echo -e "${RED}Sudo validation failed. Script may require interaction.${NC}"
+fi
+
+# Detect OS
+if [ -f /etc/os-release ]; then
+    . /etc/os-release
+    OS=$ID
+elif [ "$(uname)" == "FreeBSD" ]; then
+    OS="freebsd"
+else
+    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+fi
+
+echo -e "${GREEN}System identified as: ${CYAN}$OS${NC}"
+echo -e "${YELLOW}Starting automated full upgrade...${NC}"
+
+# --- System Package Updates ---
+case "$OS" in
+    freebsd)
+        echo -e "${CYAN}Using freebsd-update and pkg...${NC}"
+        sudo freebsd-update fetch install
+        sudo pkg update && sudo pkg upgrade -y
+        ;;
+    arch|manjaro)
+        # Using Syyu for forced refresh and sudoloop to keep the session alive
+        if command -v yay &> /dev/null; then
+            echo -e "${MAGENTA}Using yay (AUR + System)...${NC}"
+            yay -Syyu --noconfirm --needed --sudoloop
+        elif command -v paru &> /dev/null; then
+            echo -e "${MAGENTA}Using paru (AUR + System)...${NC}"
+            paru -Syyu --noconfirm --needed --sudoloop
+        else
+            echo -e "${CYAN}Using pacman...${NC}"
+            sudo pacman -Syyu --noconfirm
+        fi
+        ;;
+    ubuntu|debian|pop|mint)
+        sudo apt update && sudo apt full-upgrade -y
+        ;;
+    fedora)
+        sudo dnf upgrade -y --refresh
+        ;;
+    opensuse*|suse)
+        sudo zypper --non-interactive dup
+        ;;
+    void)
+        echo -e "${CYAN}Using xbps...${NC}"
+        sudo xbps-install -Syu -y
+        sudo xbps-install -yu -y
+        ;;
+    solus)
+        sudo eopkg upgrade -y
+        ;;
+    nixos)
+        sudo nixos-rebuild switch --upgrade
+        ;;
+    alpine)
+        sudo apk update && sudo apk upgrade
+        ;;
+    *)
+        echo -e "${RED}Warning: Update commands for '$OS' not defined.${NC}"
+        ;;
+esac
+
+# --- Flatpak Updates ---
+if command -v flatpak &> /dev/null; then
+    echo -e "\n${MAGENTA}Flatpak detected! Updating...${NC}"
+    sudo flatpak update -y
+fi
+
+# --- Snap Updates ---
+if command -v snap &> /dev/null; then
+    echo -e "\n${CYAN}Snap detected! Refreshing...${NC}"
+    # Removed the empty $PASSWORD pipe; using standard sudo
+    sudo snap refresh
+fi
+
+echo -e "\n${GREEN}Complete! Everything is now up to date.${NC}"
